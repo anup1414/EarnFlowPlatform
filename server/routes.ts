@@ -7,9 +7,9 @@ import { insertUserSchema, insertProductSchema, insertOrderSchema } from "@share
 
 // Helper to calculate referral commission tier
 function calculateCommissionTier(totalReferrals: number): { tier: string; commission: number } {
-  if (totalReferrals < 20) {
+  if (totalReferrals <= 20) {
     return { tier: "Starter", commission: 2000 };
-  } else if (totalReferrals < 100) {
+  } else if (totalReferrals <= 100) {
     return { tier: "Growth", commission: 3000 };
   } else {
     return { tier: "Elite", commission: 5000 };
@@ -175,13 +175,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let nextTierThreshold = 100;
       let nextCommission = 5000;
       
-      if (currentReferrals < 20) {
+      if (currentReferrals <= 20) {
         nextTier = "Growth";
-        nextTierThreshold = 20;
+        nextTierThreshold = 21;
         nextCommission = 3000;
-      } else if (currentReferrals < 100) {
+      } else if (currentReferrals <= 100) {
         nextTier = "Elite";
-        nextTierThreshold = 100;
+        nextTierThreshold = 101;
         nextCommission = 5000;
       }
 
