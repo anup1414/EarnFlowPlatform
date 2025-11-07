@@ -1,42 +1,50 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, Users, ShoppingBag, IndianRupee } from "lucide-react";
-
-//todo: remove mock functionality
-const mockStats = [
-  {
-    title: "Total Earnings",
-    value: "₹45,200",
-    change: "+12.5%",
-    icon: IndianRupee,
-    trend: "up"
-  },
-  {
-    title: "Active Referrals",
-    value: "18",
-    change: "+3 this week",
-    icon: Users,
-    trend: "up"
-  },
-  {
-    title: "Products Sold",
-    value: "127",
-    change: "+8.2%",
-    icon: ShoppingBag,
-    trend: "up"
-  },
-  {
-    title: "Next Tier",
-    value: "2 away",
-    change: "Growth Tier",
-    icon: TrendingUp,
-    trend: "neutral"
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/auth";
 
 export default function DashboardStats() {
+  const { user } = useAuth();
+  
+  const { data: stats } = useQuery({
+    queryKey: ["/api/users", user?.id, "stats"],
+    enabled: !!user?.id,
+  });
+
+  const displayStats = [
+    {
+      title: "Total Earnings",
+      value: stats?.totalEarnings ? `₹${parseFloat(stats.totalEarnings).toLocaleString()}` : "₹0",
+      change: "Lifetime earnings",
+      icon: IndianRupee,
+      trend: "up"
+    },
+    {
+      title: "Active Referrals",
+      value: stats?.totalReferrals?.toString() || "0",
+      change: `${stats?.currentTier || "Starter"} Tier`,
+      icon: Users,
+      trend: "up"
+    },
+    {
+      title: "Products Ordered",
+      value: stats?.totalOrders?.toString() || "0",
+      change: "Total orders",
+      icon: ShoppingBag,
+      trend: "up"
+    },
+    {
+      title: "Current Commission",
+      value: stats?.currentCommission ? `₹${stats.currentCommission.toLocaleString()}` : "₹2,000",
+      change: "Per referral",
+      icon: TrendingUp,
+      trend: "neutral"
+    }
+  ];
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {mockStats.map((stat, index) => (
+      {displayStats.map((stat, index) => (
         <Card key={index} data-testid={`card-stat-${index}`}>
           <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">

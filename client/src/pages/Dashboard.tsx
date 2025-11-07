@@ -6,39 +6,24 @@ import ReferralProgress from "@/components/ReferralProgress";
 import ReferralLinkGenerator from "@/components/ReferralLinkGenerator";
 import ProductCard from "@/components/ProductCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-//todo: remove mock functionality
-const mockProducts = [
-  {
-    title: "AI Writing Assistant Pro",
-    originalPrice: 12000,
-    discountedPrice: 250,
-    resaleMin: 500,
-    resaleMax: 900,
-    category: "AI Tools"
-  },
-  {
-    title: "SEO Optimization Suite",
-    originalPrice: 8000,
-    discountedPrice: 200,
-    resaleMin: 400,
-    resaleMax: 700,
-    category: "AI Tools"
-  },
-  {
-    title: "Video Editing AI Tool",
-    originalPrice: 15000,
-    discountedPrice: 300,
-    resaleMin: 600,
-    resaleMax: 1000,
-    category: "AI Tools"
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 
 export default function Dashboard() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+  
+  const { data: products } = useQuery({
+    queryKey: ["/api/products"],
+  });
+
   const style = {
     "--sidebar-width": "16rem",
   };
+
+  const featuredProducts = products?.slice(0, 3) || [];
 
   return (
     <SidebarProvider style={style as React.CSSProperties}>
@@ -56,7 +41,7 @@ export default function Dashboard() {
             <div>
               <h1 className="text-3xl font-bold mb-2">Dashboard</h1>
               <p className="text-muted-foreground">
-                Welcome back! Here's your earnings overview
+                Welcome back, {user?.username}! Here's your earnings overview
               </p>
             </div>
 
@@ -68,15 +53,38 @@ export default function Dashboard() {
             </div>
 
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle>Featured AI Tools</CardTitle>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setLocation("/ai-tools")}
+                  data-testid="button-view-all-products"
+                >
+                  View All
+                </Button>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {mockProducts.map((product, index) => (
-                    <ProductCard key={index} {...product} />
-                  ))}
-                </div>
+                {featuredProducts.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {featuredProducts.map((product: any) => (
+                      <ProductCard 
+                        key={product.id}
+                        title={product.title}
+                        originalPrice={parseFloat(product.originalPrice)}
+                        discountedPrice={parseFloat(product.discountedPrice)}
+                        resaleMin={parseFloat(product.resaleMin)}
+                        resaleMax={parseFloat(product.resaleMax)}
+                        category={product.category}
+                        image={product.imageUrl}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">No products available yet.</p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </main>

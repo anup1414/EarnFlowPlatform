@@ -4,16 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Copy, Check, Share2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-//todo: remove mock functionality
-const mockReferralLink = "https://earnhub.app/ref/USER123ABC";
+import { useAuth } from "@/lib/auth";
 
 export default function ReferralLinkGenerator() {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { user } = useAuth();
+
+  const referralLink = user?.referralCode 
+    ? `${window.location.origin}/auth?ref=${user.referralCode}`
+    : "";
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(mockReferralLink);
+    navigator.clipboard.writeText(referralLink);
     setCopied(true);
     toast({
       title: "Link Copied!",
@@ -23,11 +26,23 @@ export default function ReferralLinkGenerator() {
   };
 
   const handleShare = () => {
-    console.log('Share clicked');
-    toast({
-      title: "Share Options",
-      description: "Share your referral link on social media",
-    });
+    if (navigator.share) {
+      navigator.share({
+        title: "Join EarnHub",
+        text: "Join me on EarnHub and start earning through multiple income streams!",
+        url: referralLink,
+      }).catch(() => {
+        toast({
+          title: "Share",
+          description: "Use the copy button to share your link",
+        });
+      });
+    } else {
+      toast({
+        title: "Share your link",
+        description: "Copy and share this link with your friends",
+      });
+    }
   };
 
   return (
@@ -38,7 +53,7 @@ export default function ReferralLinkGenerator() {
       <CardContent className="space-y-4">
         <div className="flex gap-2">
           <Input 
-            value={mockReferralLink} 
+            value={referralLink} 
             readOnly 
             className="font-mono text-sm"
             data-testid="input-referral-link"
@@ -72,6 +87,9 @@ export default function ReferralLinkGenerator() {
         <div className="pt-2 border-t">
           <p className="text-sm text-muted-foreground">
             Share this link with friends and earn ₹2,000-₹5,000 for each person who joins!
+          </p>
+          <p className="text-xs text-muted-foreground mt-2">
+            Your code: <span className="font-mono font-semibold text-foreground">{user?.referralCode}</span>
           </p>
         </div>
       </CardContent>

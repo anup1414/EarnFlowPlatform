@@ -1,3 +1,4 @@
+import { useLocation } from "wouter";
 import Hero from "@/components/Hero";
 import EarningMethodsSection from "@/components/EarningMethodsSection";
 import ReferralTierBreakdown from "@/components/ReferralTierBreakdown";
@@ -5,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import ThemeToggle from "@/components/ThemeToggle";
 
 export default function LandingPage() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen">
       <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b">
@@ -20,7 +23,7 @@ export default function LandingPage() {
             <Button 
               variant="default"
               data-testid="button-nav-login"
-              onClick={() => console.log('Login clicked')}
+              onClick={() => setLocation("/auth")}
             >
               Login
             </Button>
@@ -44,7 +47,7 @@ export default function LandingPage() {
             size="lg" 
             variant="secondary"
             data-testid="button-cta-signup"
-            onClick={() => console.log('Sign Up clicked')}
+            onClick={() => setLocation("/auth")}
           >
             Sign Up Now - It's Free
           </Button>

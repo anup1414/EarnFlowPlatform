@@ -1,16 +1,24 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-
-//todo: remove mock functionality
-const currentReferrals = 18;
-const currentTier = "Starter";
-const nextTier = "Growth";
-const nextTierThreshold = 20;
-const currentCommission = 2000;
-const nextCommission = 3000;
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/auth";
 
 export default function ReferralProgress() {
+  const { user } = useAuth();
+  
+  const { data: stats } = useQuery({
+    queryKey: ["/api/users", user?.id, "stats"],
+    enabled: !!user?.id,
+  });
+
+  const currentReferrals = stats?.totalReferrals || 0;
+  const currentTier = stats?.currentTier || "Starter";
+  const nextTier = stats?.nextTier || "Growth";
+  const nextTierThreshold = stats?.nextTierThreshold || 20;
+  const currentCommission = stats?.currentCommission || 2000;
+  const nextCommission = stats?.nextCommission || 3000;
+
   const progress = (currentReferrals / nextTierThreshold) * 100;
   const remaining = nextTierThreshold - currentReferrals;
 
@@ -48,11 +56,13 @@ export default function ReferralProgress() {
           </div>
         </div>
         
-        <div className="pt-2 border-t">
-          <p className="text-sm text-muted-foreground">
-            Just <span className="font-semibold text-foreground">{remaining} more referrals</span> to unlock {nextTier} Tier and earn ₹{(nextCommission - currentCommission).toLocaleString()} more per client!
-          </p>
-        </div>
+        {remaining > 0 && (
+          <div className="pt-2 border-t">
+            <p className="text-sm text-muted-foreground">
+              Just <span className="font-semibold text-foreground">{remaining} more referrals</span> to unlock {nextTier} Tier and earn ₹{(nextCommission - currentCommission).toLocaleString()} more per client!
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
